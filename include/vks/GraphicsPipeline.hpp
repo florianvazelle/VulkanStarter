@@ -27,7 +27,6 @@ public:
 private:
   VkPipeline m_pipeline;
   VkPipelineLayout m_layout;
-  VkPipelineLayout m_oldLayout;
 
   const Device &m_device;
   const SwapChain &m_swapChain;

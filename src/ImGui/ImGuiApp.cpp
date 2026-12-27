@@ -5,12 +5,11 @@ using namespace vks;
 ImGuiApp::ImGuiApp(const Instance &instance, Window &window,
                    const Device &device, const SwapChain &swapChain,
                    const GraphicsPipeline &graphicsPipeline)
-    : m_instance(instance), m_device(device), m_swapChain(swapChain),
-      m_graphicsPipeline(graphicsPipeline), renderPass(device, swapChain),
+    : imGuiDescriptorPool(VK_NULL_HANDLE), renderPass(device, swapChain),
       commandPool(device, VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT),
       commandBuffers(device, renderPass, swapChain, graphicsPipeline,
                      commandPool),
-      imGuiDescriptorPool(VK_NULL_HANDLE) {
+      m_device(device) {
   // Setup Dear ImGui context
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();

@@ -7,7 +7,7 @@ using namespace vks;
 
 CommandPool::CommandPool(const Device &device,
                          const VkCommandPoolCreateFlags &flags)
-    : m_device(device), m_flags(flags) {
+    : m_device(device) {
   VkCommandPoolCreateInfo poolInfo = {};
   poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
   poolInfo.queueFamilyIndex =

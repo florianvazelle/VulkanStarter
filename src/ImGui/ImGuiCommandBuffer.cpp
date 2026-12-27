@@ -47,7 +47,7 @@ void ImGuiCommandBuffers::recordCommandBuffers(uint32_t bufferIdx) {
     throw std::runtime_error("Unable to start recording UI command buffer!");
   }
 
-  VkClearValue clearColor = {0.0f, 0.0f, 0.0f, 1.0f};
+  VkClearValue clearColor = {{{0.0f, 0.0f, 0.0f, 1.0f}}};
   VkRenderPassBeginInfo renderPassBeginInfo = {};
   renderPassBeginInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
   renderPassBeginInfo.renderPass = m_renderPass.handle();

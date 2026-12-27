@@ -13,10 +13,8 @@ using namespace vks;
 GraphicsPipeline::GraphicsPipeline(const Device &device,
                                    const SwapChain &swapChain,
                                    const RenderPass &renderPass)
-    : m_pipeline(VK_NULL_HANDLE), m_layout(VK_NULL_HANDLE),
-      m_oldLayout(VK_NULL_HANDLE),
-
-      m_device(device), m_swapChain(swapChain), m_renderPass(renderPass) {
+    : m_pipeline(VK_NULL_HANDLE), m_layout(VK_NULL_HANDLE), m_device(device),
+      m_swapChain(swapChain), m_renderPass(renderPass) {
   createPipeline();
 }
 

@@ -16,7 +16,6 @@ public:
 
 private:
   VkCommandPool m_pool;
-  VkCommandPoolCreateFlags m_flags;
 
   const Device &m_device;
 };

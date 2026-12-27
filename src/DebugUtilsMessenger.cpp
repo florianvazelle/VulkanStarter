@@ -7,7 +7,7 @@
 using namespace vks;
 
 DebugUtilsMessenger::DebugUtilsMessenger(const Instance &instance)
-    : m_debugMessenger(VK_NULL_HANDLE), m_instance(instance) {
+    : m_instance(instance), m_debugMessenger(VK_NULL_HANDLE) {
   if (instance.validationLayersEnabled()) {
     // Setup the debug messenger
     VkDebugUtilsMessengerCreateInfoEXT createInfo = {};

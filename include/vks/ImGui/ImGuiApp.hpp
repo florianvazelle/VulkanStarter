@@ -47,10 +47,7 @@ private:
   CommandPool commandPool;
   ImGuiCommandBuffers commandBuffers;
 
-  const Instance &m_instance;
   const Device &m_device;
-  const SwapChain &m_swapChain;
-  const GraphicsPipeline &m_graphicsPipeline;
 
   void createImGuiDescriptorPool();
 };

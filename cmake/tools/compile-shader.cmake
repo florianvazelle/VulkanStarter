@@ -14,13 +14,6 @@ function(compile_shaders)
 		message(FATAL_ERROR "You must provide targets.")
 	endif()
 
-	# Find the glslangValidator executable
-	if(WIN32)
-		set(glslCompiler "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/glslangValidator.exe")
-	else()
-		set(glslCompiler "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/glslangValidator")
-	endif()
-
 	# For each shader, we create a header file
 	foreach(SHADER ${SHADERS})
 
@@ -34,7 +27,7 @@ function(compile_shaders)
 		add_custom_target(
 			${HEADER_NAME}
 			# Compile any GLSL shader into SPIR-V shader
-			COMMAND ${glslCompiler} -V ${SHADER} -o ${SHADER}.spv
+			COMMAND Vulkan::glslangValidator -V ${SHADER} -o ${SHADER}.spv
 			# Make a C header file with the SPIR-V shader
 			COMMAND ${CMAKE_COMMAND} -DPATH="${SHADER}.spv" -DHEADER="${SHADER_HEADER}" -DGLOBAL="${GLOBAL_SHADER_VAR}" -P "${CMAKE_SOURCE_DIR}/cmake/scripts/embed-data.cmake"
 			# Rebuild the header file if the shader is updated

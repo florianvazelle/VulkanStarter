@@ -14,7 +14,6 @@ ImGuiApp::ImGuiApp(const Instance &instance, Window &window,
   // Setup Dear ImGui context
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
-  ImGuiIO &io = ImGui::GetIO();
 
   // Setup Dear ImGui style
   ImGui::StyleColorsDark();
@@ -28,6 +27,7 @@ ImGuiApp::ImGuiApp(const Instance &instance, Window &window,
   // Setup Platform/Renderer bindings
   ImGui_ImplGlfw_InitForVulkan(window.window(), true);
   ImGui_ImplVulkan_InitInfo init_info = {};
+  init_info.ApiVersion = VK_API_VERSION_1_0;
   init_info.Instance = instance.handle();
   init_info.PhysicalDevice = m_device.physical();
   init_info.Device = m_device.logical();
@@ -36,14 +36,8 @@ ImGuiApp::ImGuiApp(const Instance &instance, Window &window,
   init_info.DescriptorPool = imGuiDescriptorPool;
   init_info.MinImageCount = swapChain.numImages();
   init_info.ImageCount = swapChain.numImages();
-  ImGui_ImplVulkan_Init(&init_info, renderPass.handle());
-
-  CommandBuffers::SingleTimeCommands(
-      m_device, commandPool, [](const VkCommandBuffer &commandBuffer) {
-        // Upload the fonts for DearImgui
-        ImGui_ImplVulkan_CreateFontsTexture(commandBuffer);
-      });
-  ImGui_ImplVulkan_DestroyFontUploadObjects();
+  init_info.PipelineInfoMain.RenderPass = renderPass.handle();
+  ImGui_ImplVulkan_Init(&init_info);
 }
 
 ImGuiApp::~ImGuiApp() {

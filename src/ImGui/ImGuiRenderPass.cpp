@@ -19,8 +19,8 @@ void ImGuiRenderPass::createRenderPass() {
   attachmentDescription.format = m_swapChain.imageFormat();
   attachmentDescription.samples = VK_SAMPLE_COUNT_1_BIT;
   attachmentDescription.loadOp =
-      VK_ATTACHMENT_LOAD_OP_DONT_CARE; // Need UI to be drawn on top of main
-  attachmentDescription.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+      VK_ATTACHMENT_LOAD_OP_LOAD; // Need UI to be drawn on top of main
+  attachmentDescription.initialLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
   attachmentDescription.finalLayout =
       VK_IMAGE_LAYOUT_PRESENT_SRC_KHR; // Last pass so we want to present after
   attachmentDescription.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
@@ -51,7 +51,8 @@ void ImGuiRenderPass::createRenderPass() {
       VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
   subpassDependency.srcAccessMask =
       VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT; // Wait on writes
-  subpassDependency.dstStageMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+  subpassDependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT |
+                                    VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
 
   // Finally create the UI render pass
   VkRenderPassCreateInfo createInfo = {};

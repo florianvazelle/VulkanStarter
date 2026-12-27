@@ -10,40 +10,33 @@ on:
   pull_request:
 
 env:
-  # Vulkan version
-  UNIX_VULKAN_VERSION: 1.2.198
-  WINDOWS_VULKAN_VERSION: 1.2.198.1
-
-  # Conan cache environment variables
-  CONAN_SYSREQUIRES_MODE: enabled
-  CONAN_USER_HOME: "${{ github.workspace }}/conan-cache"
-  CONAN_USER_HOME_SHORT: "${{ github.workspace }}/conan-cache/short"
+  # Vulkan SDK version (Linux uses the distribution packages)
+  WINDOWS_VULKAN_VERSION: 1.4.370.0
 
   # Cache
+  CONAN_HOME: "${{ github.workspace }}/conan-cache"
   PIP_CACHE_DIR: "${{ github.workspace }}/pip-cache"
-  CHOCO_CACHE_DIR: "${{ github.workspace }}/choco-cache"
-  CPM_SOURCE_CACHE: "${{ github.workspace }}/cpm_modules"
 
 jobs:
   check:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: extractions/setup-just@v2
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
 
       - name: Check
         run: just fmt
 
   generate-matrix:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
 
     outputs:
       include: ${{ steps.set-matrix.outputs.include }}
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: extractions/setup-just@v2
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
 
       - id: set-matrix
         run: |
@@ -52,7 +45,7 @@ jobs:
           echo "include=$MATRIX" >> $GITHUB_OUTPUT
 
   linux:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-26.04
     needs: [generate-matrix, check]
 
     strategy:
@@ -61,46 +54,30 @@ jobs:
         include: ${{ fromJson(needs.generate-matrix.outputs.include) }}
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: extractions/setup-just@v2
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
 
       - name: Cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
-            ${{ env.CONAN_USER_HOME }}
+            ${{ env.CONAN_HOME }}
             ${{ env.PIP_CACHE_DIR }}
-            ${{ env.CHOCO_CACHE_DIR }}
-            ${{ env.CPM_SOURCE_CACHE }}
-          key: linux-cache
+          key: linux-${{ matrix.cxx }}-${{ hashFiles('conanfile.txt') }}
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.10'
+          python-version: '3.14'
 
+      # Pygments is needed by m.css to generate the documentation
       - name: Install Conan
-        run: python -m pip install conan==1.*
-
-      - uses: ./.github/actions/install-clang
-        if: matrix.compiler == 'clang'
-        with:
-          clang_version: ${{ matrix.version }}
-
-      - name: Install GCC
-        if: matrix.compiler == 'gcc'
-        run: |
-          sudo apt-get update
-          sudo apt-get install gcc-${{ matrix.version }} g++-${{ matrix.version }}
+        run: python -m pip install conan==2.* Pygments
 
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install $(grep -vE "^\s*#" ./.github/apt-requirements.txt | tr "\n" " ")
-
-      - uses: ./.github/actions/install-vulkan
-        with:
-          vulkan_version: ${{ env.UNIX_VULKAN_VERSION }}
+          sudo apt-get install -y ${{ matrix.package }} $(grep -vE "^\s*#" ./.github/apt-requirements.txt | tr "\n" " ")
 
       - name: Build
         run: just release
@@ -111,41 +88,34 @@ jobs:
         run: just test
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           path: dist
           name: ubuntu-${{ matrix.cxx }}
 
   windows:
-    runs-on: windows-2019
+    runs-on: windows-2025
     needs: [check]
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: extractions/setup-just@v2
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
 
       - name: Cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
-            ${{ env.CONAN_USER_HOME }}
+            ${{ env.CONAN_HOME }}
             ${{ env.PIP_CACHE_DIR }}
-            ${{ env.CHOCO_CACHE_DIR }}
-            ${{ env.CPM_SOURCE_CACHE }}
-          key: windows-cache
-
-      - name: Install dependencies
-        run: |
-          choco config set cacheLocation ${{ env.CHOCO_CACHE_DIR }}
-          choco install ninja cmake
+          key: windows-${{ hashFiles('conanfile.txt') }}
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: '3.10'
+          python-version: '3.14'
 
       - name: Install Conan
-        run: python -m pip install conan==1.*
+        run: python -m pip install conan==2.*
 
       - uses: ./.github/actions/install-vulkan
         with:
@@ -163,25 +133,25 @@ jobs:
           VULKAN_SDK: "C:\\VulkanSDK\\${{ env.WINDOWS_VULKAN_VERSION }}"
 
       - name: Upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           path: dist
           name: windows-msvc
 
   docs:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     needs: [linux]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
-          name: ubuntu-g++-9
+          name: ubuntu-g++-16
           path: ${{ runner.workspace }}
 
       - name: Publish
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ${{ runner.workspace }}/docs/doxygen/html

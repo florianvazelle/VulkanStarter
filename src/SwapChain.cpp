@@ -226,8 +226,10 @@ SwapChain::ChooseSwapExtent(const VkSurfaceCapabilitiesKHR &capabilities,
   }
   // Otherwise, the window manager allows a custom resolution
   else {
-    VkExtent2D actualExtent = {static_cast<uint32_t>(window.dimensions().x),
-                               static_cast<uint32_t>(window.dimensions().y)};
+    glm::ivec2 size;
+    window.framebufferSize(size);
+    VkExtent2D actualExtent = {static_cast<uint32_t>(size.x),
+                               static_cast<uint32_t>(size.y)};
 
     // Determine if resolution given by vulkan or custom window resolution is
     // the better fit

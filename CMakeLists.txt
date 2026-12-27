@@ -2,13 +2,16 @@
 # VulkanStarter
 #
 
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.24)
 
 include(cmake/tools/guards.cmake)
 
 #
 # Project configuration
 #
+
+# Conan 2 installs the dependencies on the first find_package call
+list(APPEND CMAKE_PROJECT_TOP_LEVEL_INCLUDES "${CMAKE_SOURCE_DIR}/cmake/conan_provider.cmake")
 
 project(
     VulkanStarter
@@ -20,10 +23,7 @@ project(
 set(CMAKE_CXX_STANDARD 17)
 
 # Vulkan is a required dependency.
-include(FindVulkan)
-if(NOT VULKAN_FOUND)
-    message(FATAL_ERROR "Vulkan SDK not installed.")
-endif()
+find_package(Vulkan REQUIRED COMPONENTS glslangValidator)
 
 include(cmake/tools/compile-shader.cmake)
 
@@ -40,26 +40,22 @@ file(GLOB_RECURSE PROJECT_HEADERS "${CMAKE_SOURCE_DIR}/include/*.hpp")
 
 # ---- Conan package ----
 
-if(CONAN_EXPORTED)
-    include(${CMAKE_CURRENT_BINARY_DIR}/conanbuildinfo.cmake)
-    conan_basic_setup()
-else()
-    include("${CMAKE_SOURCE_DIR}/cmake/conan.cmake")
-    conan_cmake_run(CONANFILE conanfile.txt BASIC_SETUP BUILD missing)
-endif()
+find_package(glfw3 REQUIRED)
+find_package(glm REQUIRED)
+find_package(imgui REQUIRED)
 
-file(GLOB_RECURSE EXTERNALS "${CMAKE_CURRENT_BINARY_DIR}/external/*")
-
+# The imgui package ships its backends as sources
+set(IMGUI_BACKENDS_DIR "${imgui_INCLUDE_DIR}/../res/bindings")
+set(EXTERNALS "${IMGUI_BACKENDS_DIR}/imgui_impl_glfw.cpp" "${IMGUI_BACKENDS_DIR}/imgui_impl_vulkan.cpp")
 
 # ---- Create library ----
 
 add_library(${PROJECT_NAME} OBJECT ${PROJECT_SOURCES} ${PROJECT_HEADERS} ${EXTERNALS})
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${PROJECT_SOURCE_DIR}/include)
-target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/external)
+target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC ${IMGUI_BACKENDS_DIR})
 
-target_link_libraries(${PROJECT_NAME} PUBLIC ${CONAN_LIBS} Vulkan::Vulkan)
-target_compile_definitions(${PROJECT_NAME} PUBLIC IMGUI_IMPL_VULKAN)
+target_link_libraries(${PROJECT_NAME} PUBLIC glfw glm::glm imgui::imgui Vulkan::Vulkan)
 
 # target_set_warnings(${PROJECT_NAME} ENABLE ALL AS_ERROR ALL DISABLE Annoying)
 

@@ -1,6 +1,7 @@
+exclude: ^cmake/conan_provider\.cmake$ # Vendored from https://github.com/conan-io/cmake-conan
 repos:
 - repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: v4.4.0
+  rev: v6.0.0
   hooks:
   - id: check-added-large-files # Prevent giant files from being committed
     args: ['--maxkb=1500']
@@ -16,7 +17,7 @@ repos:
   - id: mixed-line-ending       # Consistent LF or CRLF
   - id: trailing-whitespace     # No trailing whitespace
 - repo: https://github.com/codespell-project/codespell
-  rev: v2.2.5
+  rev: v2.4.3
   hooks:
   - id: codespell
 - repo: local

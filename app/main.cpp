@@ -9,12 +9,13 @@ int main() {
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
   // glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
 
-  vks::Application app;
-
   try {
+    // Must be destroyed before glfwTerminate
+    vks::Application app;
     app.run();
   } catch (std::exception &e) {
     std::cout << e.what() << std::endl;
+    glfwTerminate();
     return EXIT_FAILURE;
   }
 

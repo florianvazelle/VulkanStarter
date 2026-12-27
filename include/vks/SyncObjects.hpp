@@ -14,6 +14,9 @@ public:
               uint32_t maxFramesInFlight);
   ~SyncObjects();
 
+  // Match a new swap chain, the device must be idle
+  void recreate(uint32_t numImages);
+
   inline VkSemaphore &imageAvailable(uint32_t index) {
     return m_imageAvailable[index];
   }
@@ -30,12 +33,16 @@ public:
 private:
   const Device &m_device;
 
-  uint32_t m_numImages, m_maxFramesInFlight;
+  uint32_t m_maxFramesInFlight;
 
   std::vector<VkSemaphore> m_imageAvailable;
+  // One per swap chain image, presentation may still use it after the fence
   std::vector<VkSemaphore> m_renderFinished;
   std::vector<VkFence> m_inFlightFences;
   std::vector<VkFence> m_imagesInFlight;
+
+  void createRenderFinished(uint32_t numImages);
+  void destroyRenderFinished();
 };
 
 } // namespace vks

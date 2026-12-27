@@ -51,14 +51,6 @@ Device::Device(const Instance &instance, const Window &window,
   createInfo.enabledExtensionCount = static_cast<uint32_t>(extensions.size());
   createInfo.ppEnabledExtensionNames = extensions.data();
 
-  if (m_instance.validationLayersEnabled()) {
-    createInfo.enabledLayerCount =
-        static_cast<uint32_t>(Instance::ValidationLayers.size());
-    createInfo.ppEnabledLayerNames = Instance::ValidationLayers.data();
-  } else {
-    createInfo.enabledLayerCount = 0;
-  }
-
   if (vkCreateDevice(m_physical, &createInfo, nullptr, &m_logical) !=
       VK_SUCCESS) {
     throw std::runtime_error("failed to create logical device!");

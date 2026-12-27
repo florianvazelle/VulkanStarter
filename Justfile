@@ -32,7 +32,7 @@ export PIP_REQUIRE_VIRTUALENV := "true"
 
 # Run files formatters
 fmt:
-    just venv pip install pre-commit==3.*
+    just venv pip install pre-commit==4.*
     just venv pre-commit run -a
 
 # === Conan ===
@@ -41,7 +41,7 @@ fmt:
 
 # Conan wrapper
 conan *ARGS:
-    just venv pip install conan==1.*
+    just venv pip install conan==2.*
     just venv conan {{ ARGS }}
 
 # === Build ===
@@ -86,18 +86,17 @@ clean:
 # Recipes triggered by CI steps.
 
 [private]
-ci-row-gcc version:
-    #!/bin/bash
-    # NOTE: g++-12 don't seems available on ubuntu-20.04
-    if [[ ! "{{ version }}" == "12" ]]; then echo '{"compiler": "gcc", "version": "{{ version }}", "cxx": "g++-{{ version }}"}'; fi
+@ci-row-gcc version:
+    echo '{"package": "g++-{{ version }}", "cxx": "g++-{{ version }}"}'
 
 [private]
 @ci-row-clang version:
-    echo '{"compiler": "clang", "version": "{{ version }}", "cxx": "clang++-{{ version }}"}'
+    echo '{"package": "clang-{{ version }}", "cxx": "clang++-{{ version }}"}'
 
 # Display the compatibility matrix for compiler versions
 @ci-matrix:
+    # Versions packaged by ubuntu-26.04
     # GCC (https://gcc.gnu.org/releases.html)
-    for i in $(seq 7 13); do just ci-row-gcc $i; done
+    for i in $(seq 11 16); do just ci-row-gcc $i; done
     # Clang (https://releases.llvm.org/)
-    for i in $(seq 9 17); do just ci-row-clang $i; done
+    for i in $(seq 17 22); do just ci-row-clang $i; done

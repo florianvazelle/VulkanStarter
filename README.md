@@ -8,7 +8,7 @@ This is a template to setting up a new Vulkan C++ project.
 
 - Sources, headers and mains separated in distinct folders
 - Use of modern [CMake](https://cmake.org/) for much easier compiling
-- Automatically compile shaders with [`glslValidator`](https://github.com/KhronosGroup/glslang)
+- Automatically compile shaders with [`glslangValidator`](https://github.com/KhronosGroup/glslang)
 - Integrated test suite using [Doctest](https://github.com/onqtam/doctest)
 - Continuous integration via [GitHub Actions](https://help.github.com/en/actions)
 - Support [Conan](https://conan.io/) package manager to quick install your package
@@ -30,7 +30,7 @@ cmake --build build
 Use the following commands from the project's root directory to run the test suite.
 
 ```bash
-cmake -Bbuild
+cmake -Bbuild -DBUILD_TESTING=ON
 cmake --build build
 ./build/bin/VulkanStarterTests
 ```
@@ -38,11 +38,13 @@ cmake --build build
 ## Dependencies
 
 - C++17 compiler :
-  - Visual Studio 2016
-  - GCC 7+ or Clang 8+
-- [Conan](https://conan.io/) for install packages
-- [Git](https://git-scm.com/) for cmake automatic dependencies
-- [CMake](https://cmake.org/) for build system creation (>= 3.12)
+  - Visual Studio 2022+
+  - GCC 11+ or Clang 17+
+- [Vulkan SDK](https://vulkan.lunarg.com/), or your distribution's Vulkan loader, headers, validation layers and glslang (the app requires the validation layers)
+- [Conan](https://conan.io/) for install packages (>= 2.0.5)
+- [Git](https://git-scm.com/) to fetch the documentation generator (optional)
+- [CMake](https://cmake.org/) for build system creation (>= 3.24)
+- On Linux, the X11 development packages, see [apt-requirements.txt](.github/apt-requirements.txt)
 - [Doxygen](https://doxygen.org/) for generate documentation (>= 1.8, optional)
 
 ## References

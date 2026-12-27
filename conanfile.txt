@@ -1,19 +1,8 @@
 [requires]
 glfw/3.4
-glm/1.0.1
-imgui/1.78
-glslang/11.7.0
-doctest/2.4.11
+glm/1.0.3
+imgui/1.93.1
+doctest/2.5.3
 
 [generators]
-cmake
-
-[imports]
-bin, *.dll -> ./build/bin
-lib, *.dylib* -> ./build/bin
-./res/bindings, imgui_impl_glfw.cpp -> ./external
-./res/bindings, imgui_impl_vulkan.cpp -> ./external
-./res/bindings, imgui_impl_glfw.h -> ./external
-./res/bindings, imgui_impl_vulkan.h -> ./external
-./bin, glslangValidator -> ./bin
-./bin, glslangValidator.exe -> ./bin
+CMakeDeps

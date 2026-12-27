@@ -70,7 +70,7 @@ void Application::drawFrame(bool &framebufferResized) {
   submitInfo.commandBufferCount = 2;
   submitInfo.pCommandBuffers = cmdBuffers;
 
-  VkSemaphore signalSemaphores[] = {syncObjects.renderFinished(currentFrame)};
+  VkSemaphore signalSemaphores[] = {syncObjects.renderFinished(imageIndex)};
   submitInfo.signalSemaphoreCount = 1;
   submitInfo.pSignalSemaphores = signalSemaphores;
 
@@ -144,6 +144,7 @@ void Application::recreateSwapChain(bool &framebufferResized) {
   vkDeviceWaitIdle(device.logical());
 
   swapChain.recreate();
+  syncObjects.recreate(swapChain.numImages());
   renderPass.recreate();
   graphicsPipeline.recreate();
   commandBuffers.recreate();
